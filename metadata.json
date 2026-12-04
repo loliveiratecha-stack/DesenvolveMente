@@ -1,0 +1,6 @@
+{
+  "name": "Desenvolvemente",
+  "description": "Plataforma acolhedora com jogos educativos adaptados por idade (3 a 12 anos) e orientações práticas para pais de crianças neurodivergentes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
