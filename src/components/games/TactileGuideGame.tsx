@@ -97,7 +97,7 @@ export const TactileGuideGame: React.FC<TactileGuideGameProps> = ({
         </div>
         <div className="overflow-hidden rounded-xl md:col-span-5">
           <img
-            src="/src/assets/images/sensory_calm_corner_1795548038127.jpg"
+            src="/images/sensory_calm_corner_1795548038127.jpg"
             alt="Materiais táteis suaves sobre mesa de madeira: blocos pastéis, massinha, girassol e xilofone"
             referrerPolicy="no-referrer"
             className="h-40 w-full object-cover"

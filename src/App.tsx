@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useState } from 'react';
 import {
   ActivityHistoryItem,
@@ -115,20 +117,13 @@ function loadSavedObservations(): ObservationEntry[] {
 }
 
 export default function App() {
-  const [account, setAccount] = useState<ResponsibleAccount | null>(() => loadSavedAccount());
-  const [profile, setProfile] = useState<ChildProfile | null>(() => loadSavedProfile());
-  const [profilesList, setProfilesList] = useState<ChildProfile[]>(() =>
-    loadSavedProfilesList(loadSavedProfile())
-  );
-  const [progress, setProgress] = useState<ProgressState>(() => loadSavedProgress());
-  const [observations, setObservations] = useState<ObservationEntry[]>(() => loadSavedObservations());
-
-  const [screen, setScreen] = useState<AppScreen>(() => {
-    const acc = loadSavedAccount();
-    const prof = loadSavedProfile();
-    if (acc && acc.loggedIn && prof) return 'workspace';
-    return 'welcome';
-  });
+  const [hydrated, setHydrated] = useState(false);
+  const [account, setAccount] = useState<ResponsibleAccount | null>(null);
+  const [profile, setProfile] = useState<ChildProfile | null>(null);
+  const [profilesList, setProfilesList] = useState<ChildProfile[]>([]);
+  const [progress, setProgress] = useState<ProgressState>(DEFAULT_PROGRESS);
+  const [observations, setObservations] = useState<ObservationEntry[]>([]);
+  const [screen, setScreen] = useState<AppScreen>('welcome');
 
   const [section, setSection] = useState<SidebarSection>('inicio');
   const [pendingGame, setPendingGame] = useState<GameId | null>(null);
@@ -141,48 +136,63 @@ export default function App() {
   });
 
   useEffect(() => {
-    if (account) {
-      try {
-        localStorage.setItem(ACCOUNT_STORAGE_KEY, JSON.stringify(account));
-      } catch {
-        // Ignore
-      }
+    const savedAccount = loadSavedAccount();
+    const savedProfile = loadSavedProfile();
+    setAccount(savedAccount);
+    setProfile(savedProfile);
+    setProfilesList(loadSavedProfilesList(savedProfile));
+    setProgress(loadSavedProgress());
+    setObservations(loadSavedObservations());
+    if (savedAccount && savedAccount.loggedIn && savedProfile) {
+      setScreen('workspace');
     }
-  }, [account]);
+    setHydrated(true);
+  }, []);
 
   useEffect(() => {
-    if (profile) {
-      try {
-        localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
-      } catch {
-        // Ignore
-      }
+    if (!hydrated || !account) return;
+    try {
+      localStorage.setItem(ACCOUNT_STORAGE_KEY, JSON.stringify(account));
+    } catch {
+      // Ignore
     }
-  }, [profile]);
+  }, [account, hydrated]);
 
   useEffect(() => {
+    if (!hydrated || !profile) return;
+    try {
+      localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
+    } catch {
+      // Ignore
+    }
+  }, [profile, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
     try {
       localStorage.setItem(PROFILES_LIST_STORAGE_KEY, JSON.stringify(profilesList));
     } catch {
       // Ignore
     }
-  }, [profilesList]);
+  }, [profilesList, hydrated]);
 
   useEffect(() => {
+    if (!hydrated) return;
     try {
       localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(progress));
     } catch {
       // Ignore
     }
-  }, [progress]);
+  }, [progress, hydrated]);
 
   useEffect(() => {
+    if (!hydrated) return;
     try {
       localStorage.setItem(OBSERVATIONS_STORAGE_KEY, JSON.stringify(observations));
     } catch {
       // Ignore
     }
-  }, [observations]);
+  }, [observations, hydrated]);
 
   useEffect(() => {
     soundEngine.setVolume(audio.volume);
@@ -310,6 +320,22 @@ export default function App() {
       return [entry, ...prev];
     });
   };
+
+  if (!hydrated) {
+    return (
+      <div
+        className="min-h-screen flex items-center justify-center px-4"
+        style={{
+          background: 'linear-gradient(180deg, #E6F3FC 0%, #F5F0FC 55%, #DCF0D4 100%)',
+        }}
+      >
+        <div className="rounded-3xl bg-white/85 px-7 py-5 text-center shadow-sm border border-[#E5DDF5]">
+          <p className="font-display text-lg font-bold text-[#4A3B76]">DesenvolveMente</p>
+          <p className="mt-1 text-xs font-medium text-[#6B5F88]">Preparando seu cantinho acolhedor...</p>
+        </div>
+      </div>
+    );
+  }
 
   if (screen === 'welcome') {
     return (
